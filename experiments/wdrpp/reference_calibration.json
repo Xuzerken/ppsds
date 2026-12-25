@@ -1,0 +1,111 @@
+{
+  "provenance": {
+    "campaign": "oracle_main_v3",
+    "historical_commit": "59c453b0c4c0e239ff54e402b3f069a0e235bb9e",
+    "source_file": "formal_experiments/oracle_main_v3/calibrated_parameters.json",
+    "source_sha256": "75746e71cf3b187e60caa396081478fa5b8fe43cc23f9c7476773771666b2179",
+    "purpose": "Frozen independent calibration inputs; no fitted models, scores, or table values. Regenerate with --recalibrate.",
+    "master_seed": 2026111701,
+    "calibration_count": 2048,
+    "audit_count": 512,
+    "kde_training_count": 256,
+    "kde_validation_count": 8192,
+    "beta_inner": 0.2,
+    "delta": 0.01,
+    "n": 8,
+    "g": 0.3
+  },
+  "parameters": {
+    "G": {
+      "radius": {
+        "epsilon": 1.1864676213884446,
+        "rank": 1681,
+        "calibration_failure_bound": 0.009349967142016509,
+        "beta_inner": 0.2,
+        "delta": 0.01,
+        "joint_failure_union_bound": 0.2093499671420165,
+        "audit_certified_inside": 419,
+        "audit_count": 512
+      },
+      "kde_multiplier": 2.0
+    },
+    "S3_three_blocks_v1": {
+      "radius": {
+        "epsilon": 0.8519090737856997,
+        "rank": 1681,
+        "calibration_failure_bound": 0.009349967142016509,
+        "beta_inner": 0.2,
+        "delta": 0.01,
+        "joint_failure_union_bound": 0.2093499671420165,
+        "audit_certified_inside": 418,
+        "audit_count": 512
+      },
+      "kde_multiplier": 16.0
+    },
+    "C_q20": {
+      "radius": {
+        "epsilon": 1.1760137791200251,
+        "rank": 1681,
+        "calibration_failure_bound": 0.009349967142016509,
+        "beta_inner": 0.2,
+        "delta": 0.01,
+        "joint_failure_union_bound": 0.2093499671420165,
+        "audit_certified_inside": 410,
+        "audit_count": 512
+      },
+      "kde_multiplier": 8.0
+    },
+    "C_q10": {
+      "radius": {
+        "epsilon": 1.100893534162953,
+        "rank": 1681,
+        "calibration_failure_bound": 0.009349967142016509,
+        "beta_inner": 0.2,
+        "delta": 0.01,
+        "joint_failure_union_bound": 0.2093499671420165,
+        "audit_certified_inside": 420,
+        "audit_count": 512
+      },
+      "kde_multiplier": 8.0
+    },
+    "C_q01": {
+      "radius": {
+        "epsilon": 0.32602758227873424,
+        "rank": 1681,
+        "calibration_failure_bound": 0.009349967142016509,
+        "beta_inner": 0.2,
+        "delta": 0.01,
+        "joint_failure_union_bound": 0.2093499671420165,
+        "audit_certified_inside": 419,
+        "audit_count": 512
+      },
+      "kde_multiplier": 16.0
+    },
+    "C_q005": {
+      "radius": {
+        "epsilon": 0.2785389538986422,
+        "rank": 1681,
+        "calibration_failure_bound": 0.009349967142016509,
+        "beta_inner": 0.2,
+        "delta": 0.01,
+        "joint_failure_union_bound": 0.2093499671420165,
+        "audit_certified_inside": 390,
+        "audit_count": 512
+      },
+      "kde_multiplier": 16.0
+    },
+    "C_q001": {
+      "radius": {
+        "epsilon": 0.2182299374865526,
+        "rank": 1681,
+        "calibration_failure_bound": 0.009349967142016509,
+        "beta_inner": 0.2,
+        "delta": 0.01,
+        "joint_failure_union_bound": 0.2093499671420165,
+        "audit_certified_inside": 412,
+        "audit_count": 512
+      },
+      "kde_multiplier": 16.0
+    }
+  }
+}

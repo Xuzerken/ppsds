@@ -2,7 +2,7 @@ name: lower-bounds
 
 # Proves that the dependency floors in `pyproject.toml` are real.
 #
-# The floors are claims: `numpy>=2.0`, `scipy>=1.14`, `cvxpy>=1.6`, `gymnasium>=1.0`,
+# The floors are claims: `numpy>=2.0`, `scipy>=1.15`, `cvxpy>=1.6`, `gymnasium>=1.0`,
 # `requires-python>=3.10`. Installing the *latest* of everything, as the test matrix does, can
 # never falsify a floor -- only installing the floor itself can. (The cvxpy floor is the one this
 # job was written for: 1.5 does not support numpy 2, so a lower bound of 1.5 would have let a
@@ -29,7 +29,7 @@ jobs:
 
       - name: Install exactly the declared floors
         run: |
-          pip install "numpy==2.0.*" "scipy==1.14.*" "cvxpy==1.6.*" "gymnasium==1.0.*" pytest
+          pip install "numpy==2.0.*" "scipy==1.15.*" "cvxpy==1.6.*" "gymnasium==1.0.*" pytest
 
       - name: Install the package without touching them
         run: pip install --no-deps -e .

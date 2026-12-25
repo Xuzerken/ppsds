@@ -2,7 +2,8 @@
 #
 # The package is the library, not the artifact of one paper. DRPP is one KIND of probabilistic
 # predictor, and for each family of ambiguity sets there is a DRPP of its own; this release
-# implements the conic-moment one. Keep that distinction in the metadata -- `description` is the
+# implements conic-moment and Wasserstein families. Keep that distinction in the metadata --
+# `description` is the
 # summary line on PyPI.
 #
 # Layout: this repository uses a src layout. `src/ppsds/` is the **distribution package**
@@ -37,6 +38,7 @@ keywords = [
     "distributionally robust",
     "probabilistic prediction",
     "conic moment",
+    "Wasserstein",
     "stochastic dynamical systems",
 ]
 classifiers = [
@@ -55,7 +57,8 @@ dependencies = [
     # The lower bounds are the versions this repository has been tested against
     # (see examples/environment.yml).
     "numpy>=2.0",
-    "scipy>=1.14",
+    # The Wasserstein numerical backend uses scipy.integrate.cubature.
+    "scipy>=1.15",
     # cvxpy >= 1.6, not >= 1.5: cvxpy only gained numpy 2 support in the 1.5.2/1.6 line, so a
     # lower bound of 1.5 lets a resolver legally pick a pair that cannot import together.
     "cvxpy>=1.6",

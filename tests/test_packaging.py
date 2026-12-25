@@ -3,6 +3,8 @@
 Marked ``packaging`` because building shells out to ``python -m build``, which creates an
 isolated build environment and downloads the backend -- far slower than the rest of the suite,
 and dependent on the network. CI runs these in the ``build`` job, not in the matrix.
+For offline testing with the build requirements already installed in the current environment,
+explicitly set ``PPSDS_BUILD_NO_ISOLATION=1``. The default remains an isolated build.
 
 What these catch that nothing else can: the wheel is a **different artifact from the source
 tree**. An editable install resolves every import through ``src/``, so it can never reveal a
@@ -12,9 +14,11 @@ into something else.
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
+import sysconfig
 import tarfile
 import zipfile
 from pathlib import Path
@@ -62,11 +66,14 @@ def _run(cmd, **kwargs):
 def artifacts(tmp_path_factory, repo_root):
     """Build once per module and hand back ``(wheel, sdist)``."""
     out = tmp_path_factory.mktemp('dist')
-    proc = subprocess.run([sys.executable, '-m', 'build', '--outdir', str(out)],
+    command = [sys.executable, '-m', 'build', '--outdir', str(out)]
+    if os.environ.get('PPSDS_BUILD_NO_ISOLATION') == '1':
+        command.append('--no-isolation')
+    proc = subprocess.run(command,
                           cwd=str(repo_root), capture_output=True, text=True,
                           timeout=BUILD_TIMEOUT)
     assert proc.returncode == 0, (
-        f'python -m build failed\n--- stdout ---\n{proc.stdout}\n--- stderr ---\n{proc.stderr}')
+        f'{command} failed\n--- stdout ---\n{proc.stdout}\n--- stderr ---\n{proc.stderr}')
 
     wheels, sdists = sorted(out.glob('*.whl')), sorted(out.glob('*.tar.gz'))
     assert len(wheels) == 1, f'expected one wheel, got {wheels}'
@@ -104,7 +111,7 @@ def test_the_wheel_metadata_declares_what_the_project_does(artifacts, repo_root)
     assert 'Description-Content-Type: text/markdown' in metadata
     # the dependency floors this release was actually reasoned about
     for requirement in ('Requires-Dist: numpy>=2.0', 'Requires-Dist: cvxpy>=1.6',
-                        'Requires-Dist: gymnasium>=1.0', 'Requires-Dist: scipy>=1.14'):
+                        'Requires-Dist: gymnasium>=1.0', 'Requires-Dist: scipy>=1.15'):
         assert requirement in metadata, f'{requirement} missing from the metadata'
     # and the periphery must stay optional. The quote style around the extra name depends on the
     # metadata version, so match either.
@@ -131,6 +138,9 @@ def test_the_sdist_carries_the_examples_and_tests_the_readme_points_at(artifacts
                      'examples/understand_predictability/quickstart.py',
                      'experiments/pmf_betting/quickstart.py',
                      'experiments/drpp/run.py',
+                     'experiments/wdrpp/run.py',
+                     'experiments/wdrpp/environment.yml',
+                     'tests/test_wasserstein_theory.py',
                      'tests/conftest.py'):
         assert required in names, f'{required} is missing from the sdist'
     assert any(name.startswith('src/ppsds/') for name in names)
@@ -148,7 +158,8 @@ def test_the_sdist_carries_nothing_private(artifacts):
     with tarfile.open(sdist) as tar:
         names = [name.split('/', 1)[1] for name in tar.getnames() if '/' in name]
 
-    for prefix in ('docs/', 'papers/', 'tools/', 'build/', 'dist/'):
+    for prefix in ('docs/', 'paper/', 'papers/', 'preexperiments/', 'deployment/', 'tools/',
+                   'build/', 'dist/'):
         leaked = [n for n in names if n.startswith(prefix)]
         assert not leaked, f'{prefix} must not be in the sdist, found {leaked[:5]}'
     # The sdist contains ``examples/`` and ``experiments/`` but **not** ``public/``, so this
@@ -231,32 +242,41 @@ def test_the_wheel_payload_imports_in_isolation(artifacts, tmp_path, repo_root):
 
     code = (
         'import sys\n'
+        'from pathlib import Path\n'
         f'sys.path.insert(0, {str(extract)!r})\n'
         'import ppsds\n'
+        f'assert Path(ppsds.__file__).resolve().is_relative_to(Path({str(extract)!r}).resolve())\n'
         'print(ppsds.__version__)\n'
-        'print(ppsds.__file__)\n'
     )
     proc = _run([sys.executable, '-I', '-c', code], cwd=str(tmp_path))
-    version, file = proc.stdout.strip().splitlines()
-
-    assert version == _source_version(repo_root)
-    assert str(extract) in file, f'imported {file}, which is not the wheel payload'
+    assert proc.stdout.strip() == _source_version(repo_root)
 
 
 def test_the_wheel_installs_with_pip(artifacts, tmp_path):
     """The installation machinery itself: metadata, ``RECORD``, and the ``.dist-info`` layout.
 
-    Dependencies are skipped (``--no-deps``) and the virtualenv inherits the parent's
-    site-packages, so this stays offline and quick; what it verifies is that pip accepts the
-    artifact and that the result is importable, not that the dependency solver works.
+    Dependencies are skipped (``--no-deps``) and the import subprocess explicitly adds the
+    parent environment's dependency paths after its own site-packages. This keeps the test
+    offline and avoids relying on the base interpreter's dependency versions, which can be
+    different from those used by the parent test suite. The isolated import must resolve to
+    the installed wheel, even if the parent has another editable checkout.
     """
     wheel, _ = artifacts
     venv = tmp_path / 'venv'
-    _run([sys.executable, '-m', 'venv', '--system-site-packages', str(venv)], timeout=600)
-
-    pip = venv / 'bin' / 'pip'
-    _run([str(pip), 'install', '--no-deps', '--quiet', str(wheel)], timeout=600)
-
-    proc = _run([str(venv / 'bin' / 'python'), '-c', 'import ppsds; print(ppsds.__version__)'],
-                cwd=str(tmp_path))
+    _run([sys.executable, '-m', 'venv', str(venv)], timeout=600)
+    python = venv / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+    _run([str(python), '-I', '-m', 'pip', 'install', '--no-index', '--no-deps',
+          '--disable-pip-version-check', '--quiet', str(wheel)], timeout=600)
+    parent_paths = sorted({sysconfig.get_path('purelib'), sysconfig.get_path('platlib')})
+    code = (
+        'import sys, sysconfig\n'
+        'from pathlib import Path\n'
+        'wheel_site = Path(sysconfig.get_path("purelib")).resolve()\n'
+        f'sys.path.extend({parent_paths!r})\n'
+        'import ppsds\n'
+        'assert Path(ppsds.__file__).resolve().is_relative_to(wheel_site)\n'
+        'assert callable(ppsds.WassersteinUpperDrpp)\n'
+        'print(ppsds.__version__)\n'
+    )
+    proc = _run([str(python), '-I', '-c', code], cwd=str(tmp_path))
     assert proc.stdout.strip()

@@ -1,0 +1,22 @@
+# Conda environment for this experiment only. Create it from this directory:
+#
+#   conda env create -f environment.yml
+#   conda activate ppsds-exp-wdrpp
+#   python -m pip install -e ../..
+#
+# `pip install -e ".[experiments]"` from the repository root is the pip alternative.
+# Activation is case-sensitive on Linux/WSL. Use a case-sensitive conda filesystem.
+name: ppsds-exp-wdrpp
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python =3.12
+  - numpy =2.3
+  - scipy =1.16
+  - matplotlib =3.10
+  - gymnasium >=1.0
+  - pip
+  - pip:
+      - cvxpy ==1.7.4

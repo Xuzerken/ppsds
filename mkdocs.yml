@@ -74,6 +74,7 @@ nav:
   - Experiments:
       - experiments/index.md
       - DRPP on simulated ambiguity: experiments/drpp.md
+      - Wasserstein DRPP: experiments/wdrpp.md
       - The betting experiment: experiments/pmf_betting.md
       - The predictability experiment: experiments/predictability.md
   - Research:
@@ -81,6 +82,7 @@ nav:
       - Preliminaries: research/preliminaries.md
       - Probabilistic predictability paper: research/probabilistic-predictability.md
       - Conic DRPP paper: research/drpp-conic.md
+      - Wasserstein DRPP paper: research/drpp-wasserstein.md
   - Tutorials:
       - tutorials/index.md
       - Getting started: tutorials/getting-started.md

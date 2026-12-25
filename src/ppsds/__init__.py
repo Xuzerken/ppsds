@@ -4,10 +4,9 @@
 distribution** rather than a point, and ships predictors that stay honest when your model of the
 system is wrong. DRPP -- *distributionally robust probabilistic prediction* -- is one **kind** of
 probabilistic predictor, not the definition of the library: **for each family of ambiguity sets
-there is a DRPP of its own**. This release implements the one for **conic-moment** ambiguity sets,
-on an **additive-drift** system; it additionally guarantees that -- as long as the true system
-lies within the ambiguity set you declared -- the expected score under the worst case does not
-fall below some lower bound.
+there is a DRPP of its own**. This release implements **conic-moment** and **Wasserstein** ambiguity sets for
+**additive-drift** systems. A DRPP controls the expected logarithmic score under
+the worst case as long as the true system lies within the declared ambiguity set.
 
 Two usage scenarios
 -------------------
@@ -29,7 +28,7 @@ Submodules
 ----------
 ========================================  ==============================================
 :mod:`ppsds.ambiguity`                    ambiguity sets, layered by "assumption / family"
-                                          (``additive_drift/conic_moment``)
+                                          (``additive_drift/conic_moment`` and ``additive_drift/wasserstein``)
 :mod:`ppsds.dynamics`                     the object being predicted: robotic-arm models, system identification, and a known system (``known_sds``)
 :mod:`ppsds.probabilistic_predictor`      probabilistic predictors, one subpackage per **kind**: ``drpp`` (one per family of ambiguity sets) and ``pmf`` (predicting with a pmf you supply)
 :mod:`ppsds.scoring_rule`                 scoring rules: ``logarithm_score`` and the neighbourhood ``epsilon_logarithm_score``
@@ -62,6 +61,22 @@ from .ambiguity.additive_drift.conic_moment import (
     LinearAmbiguitySet,
     NonlinearAmbiguitySet,
 )
+from .ambiguity.additive_drift.wasserstein import (
+    AdditiveDriftWassersteinSet,
+    DynamicsUncertaintyClass,
+    LipschitzDiscrepancyClass,
+    ParametricLinearClass,
+    PointwiseEnvelopeClass,
+    RkhsBallClass,
+    WassersteinStage,
+    calibrated_wasserstein_radius,
+)
+from .probabilistic_predictor.drpp.additive_drift.wasserstein import (
+    TranslatedDensity,
+    WassersteinLowerDrpp,
+    WassersteinSmoothPredictor,
+    WassersteinUpperDrpp,
+)
 from .numerics.atom_pmf import AtomPmf
 from .probabilistic_predictor.pmf.atom import (
     StaticAtomPmfPredictor,
@@ -75,6 +90,18 @@ __all__ = [
     "AdditiveDriftConicMomentSet",
     "LinearAmbiguitySet",
     "NonlinearAmbiguitySet",
+    "AdditiveDriftWassersteinSet",
+    "DynamicsUncertaintyClass",
+    "PointwiseEnvelopeClass",
+    "ParametricLinearClass",
+    "RkhsBallClass",
+    "LipschitzDiscrepancyClass",
+    "WassersteinStage",
+    "calibrated_wasserstein_radius",
+    "WassersteinUpperDrpp",
+    "WassersteinLowerDrpp",
+    "WassersteinSmoothPredictor",
+    "TranslatedDensity",
     "NominalPredictor",
     "NoiseDrpp",
     "EigDrpp",

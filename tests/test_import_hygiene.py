@@ -46,11 +46,18 @@ CORE_ENTRY_POINTS = (
     'ppsds',
     'ppsds.environment',
     'ppsds.ambiguity.additive_drift.conic_moment',
+    'ppsds.ambiguity.additive_drift.wasserstein',
+    'ppsds.ambiguity.additive_drift._dynamics_classes',
     'ppsds.probabilistic_predictor.drpp.additive_drift.conic_moment',
+    'ppsds.probabilistic_predictor.drpp.additive_drift.wasserstein',
     'ppsds.scoring_rule.logarithm_score',
     'ppsds.scoring_rule.epsilon_logarithm_score',
     'ppsds.numerics.linalg',
     'ppsds.numerics.atom_pmf',
+    'ppsds.numerics.highest_density_region',
+    # Keep new numerical backends under the same runtime gate.
+    *(f'ppsds.numerics.{path.stem}'
+      for path in sorted((SOURCE_ROOT / 'numerics').glob('wasserstein_*.py'))),
     'ppsds.dynamics.known_sds',
     'ppsds.probabilistic_predictor.pmf.atom',
     'ppsds.predictability.bounds',

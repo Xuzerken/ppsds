@@ -31,11 +31,12 @@ satisfies them), methods are declared with ``...``, there is zero runtime overhe
 ``reset()``.
 """
 
-from typing import Any, Protocol
+from typing import Any, Protocol, runtime_checkable
 
 import numpy as np
 
 
+@runtime_checkable
 class ProbabilisticPredictor(Protocol):
     """Interface for a probabilistic predictor of a stochastic dynamical system.
 
